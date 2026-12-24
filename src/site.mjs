@@ -118,8 +118,28 @@ export function render(d, path) {
     [k, id, ...rest] = path.split("/"),
     list = items(d, k),
     entry = list.find((x) => x.slug === id);
-  const contacts = `<div class="links">${p.email ? link("mailto:" + p.email, p.email) : ""}${link(p.github, "GitHub")}${link(p.scholar, "Scholar")}${link(p.social, "社交主页")}${link(p.pdf, "下载简历 PDF")}</div>`;
+  const social = `${link(p.github, "GitHub")}${link(p.scholar, "Scholar")}${link(p.social, "社交主页")}${link(p.pdf, "下载简历 PDF")}`;
+  const email = p.email?.trim()
+    ? link("mailto:" + p.email.trim(), p.email.trim())
+    : "";
+  const contacts = `<div class="links">${email}${social}</div>`;
   const name = esc(p.name || "个人主页");
+  const phone = p.phone?.trim() || "";
+  const dial = phone.replace(/[\s()（）-]/g, "");
+  const details = [
+    ["姓名", esc(p.name?.trim())],
+    [
+      "手机号",
+      /^\+?\d+$/.test(dial)
+        ? `<a href="tel:${dial}">${esc(phone)}</a>`
+        : esc(phone),
+    ],
+    ["邮箱", email],
+  ]
+    .filter(([, v]) => v)
+    .map(([label, v]) => `<div><dt>${label}</dt><dd>${v}</dd></div>`)
+    .join("");
+  const contactBlock = `<dl class="contact-info">${details}</dl><div class="links">${social}</div>`;
   let title = entry?.title || labels[k] || "个人主页",
     main = "";
   if (!k) {
@@ -154,7 +174,7 @@ export function render(d, path) {
                   : md(i.body),
               )
               .join("");
-        return `<section id="${key}"><h2><small>${String(index + 1).padStart(2, "0")} / ${key.toUpperCase()}</small>${labels[key]}${cards ? `<a href="/${key}/">查看全部 →</a>` : ""}</h2>${body}${key === "contact" ? contacts : ""}</section>`;
+        return `<section id="${key}"><h2><small>${String(index + 1).padStart(2, "0")} / ${key.toUpperCase()}</small>${labels[key]}${cards ? `<a href="/${key}/">查看全部 →</a>` : ""}</h2>${body}${key === "contact" ? contactBlock : ""}</section>`;
       })
       .join("")}</div>`;
   } else if (!entry) {
@@ -186,13 +206,7 @@ export function render(d, path) {
       main = `<div style="--blue:${/^#[0-9a-f]{6}$/i.test(i.color) ? i.color : "var(--ink)"}">${hero}<div class="home"><aside class="docs">${all.map((a, j) => (a[0].startsWith("documentation/") && !all[j - 1][0].startsWith("documentation/") ? "<small>配套文档</small>" : "") + tab(a)).join("")}</aside><div>${n ? "<h2>" + esc(cur[1]) + "</h2>" : img(i.cover) + player(i.video)}${md(cur[2], true)}<hr><nav>${tab(all[n - 1], "← ")}${tab(all[n + 1], "下一篇 · ")}</nav></div></div></div>`;
     }
   }
-  const nav = [
-    "education",
-    "projects",
-    "blog",
-    "awards",
-    "contact",
-  ]
+  const nav = ["education", "projects", "blog", "awards", "contact"]
     .filter((x) => items(d, x).length)
     .map(
       (x) =>

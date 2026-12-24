@@ -134,10 +134,10 @@ function Upload({ onFile }) {
     </label>
   );
 }
-function Form({ item, type, update }) {
+function Form({ item, type, update, fieldKeys = keys(type) }) {
   return (
     <>
-      {keys(type).map((key) => {
+      {fieldKeys.map((key) => {
         const value = item[key] ?? "",
           change = (v) => {
             item[key] = v;
@@ -147,6 +147,9 @@ function Form({ item, type, update }) {
         return (
           <div className="field" key={key}>
             <b>{fields[key]}</b>
+            {key === "phone" && (
+              <small>　选填，发布后号码会公开显示在网站和仓库中。</small>
+            )}
             {bool ? (
               <input
                 aria-label={fields[key]}
@@ -168,7 +171,11 @@ function Form({ item, type, update }) {
                       ? "color"
                       : key === "level"
                         ? "number"
-                        : "text"
+                        : key === "phone"
+                          ? "tel"
+                          : key === "email"
+                            ? "email"
+                            : "text"
                   }
                   value={value || (key === "color" ? "#195c9d" : "")}
                   onChange={(e) => change(e.target.value)}
@@ -431,6 +438,25 @@ function App() {
         )}
         {tab === "profile" && (
           <Form item={d.profile} type="profile" update={update} />
+        )}
+        {tab === "contact" && (
+          <>
+            <p>以下信息与「个人信息」同步。姓名也会显示在首页和导航栏。</p>
+            <Form
+              item={d.profile}
+              type="profile"
+              update={update}
+              fieldKeys={[
+                "name",
+                "phone",
+                "email",
+                "github",
+                "scholar",
+                "social",
+              ]}
+            />
+            <h3>联系说明</h3>
+          </>
         )}
         {section && (
           <List key={tab} type={tab} list={section.items} update={update} />

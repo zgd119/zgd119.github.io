@@ -5,6 +5,19 @@ import { routes, render, md } from "../src/site.mjs";
 import { validate, published, empty, videoUrl } from "../src/model.mjs";
 import { references } from "../editor/publish.mjs";
 const d = JSON.parse(fs.readFileSync("content/site.json"));
+test("contact details share the profile and omit empty phone numbers", () => {
+  const data = empty();
+  data.profile = { name: "测试用户", email: "test@example.org" };
+  const contact = () =>
+    render(data, "").html.split('id="contact"')[1].split("</section>")[0];
+  assert.match(contact(), /测试用户/);
+  assert.match(contact(), /mailto:test@example.org/);
+  assert.doesNotMatch(contact(), /手机号|tel:/);
+  data.profile.phone = "+86 138-0000-0000";
+  assert.match(contact(), /href="tel:\+8613800000000"/);
+  data.profile.name = "新姓名";
+  assert.match(contact(), /新姓名/);
+});
 test("published snapshot and navigation", () => {
   validate(d);
   assert.deepEqual(published(d), d);
