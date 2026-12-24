@@ -1,0 +1,200 @@
+import { marked } from "marked";
+import sanitize from "sanitize-html";
+import katex from "katex";
+import hljs from "highlight.js";
+import { labels, videoUrl } from "./model.mjs";
+export const esc = (s = "") =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const safe = (s) =>
+  /^(https?:\/\/|\/(?![\/\\])|mailto:|#)/i.test(s || "") ? esc(s) : "";
+const link = (url, t) =>
+  safe(url) ? `<a href="${safe(url)}">${esc(t)} ↗</a>` : "";
+const img = (src, cls = "") =>
+  safe(src)
+    ? `<img class="${cls}" loading="lazy" src="${safe(src)}" alt="配图">`
+    : "";
+function player(url) {
+  const src = esc(videoUrl(url));
+  return !src
+    ? ""
+    : /^https:\/\/(www.youtube-nocookie.com|player.bilibili.com)\//.test(src)
+      ? `<iframe allowfullscreen loading="lazy" title="视频" src="${src}"></iframe>`
+      : `<video controls preload="metadata" src="${src}"></video>`;
+}
+export function md(input = "", toc = false) {
+  const parts = [],
+    heads = [];
+  const source = input
+    .replace(
+      /^\s*::video\[(.+?)\]\s*$/gm,
+      (_, v) => "ZZMEDIA" + (parts.push(player(v)) - 1) + "ZZ",
+    )
+    .replace(
+      /\$\$([\s\S]*?)\$\$|\$([^$\n]+)\$/g,
+      (_, a, b) =>
+        "ZZMEDIA" +
+        (parts.push(
+          katex.renderToString(a || b, {
+            throwOnError: false,
+            displayMode: !!a,
+          }),
+        ) -
+          1) +
+        "ZZ",
+    );
+  const html = sanitize(marked.parse(source), {
+    allowedTags: [...sanitize.defaults.allowedTags, "img"],
+    allowedAttributes: {
+      ...sanitize.defaults.allowedAttributes,
+      code: ["class"],
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowProtocolRelative: false,
+  })
+    .replace(/<h([1-3])>(.*?)<\/h\1>/g, (_, n, t) => {
+      heads.push(t.replace(/<[^>]+>/g, ""));
+      return `<h${n} id="part-${heads.length}">${t}</h${n}>`;
+    })
+    .replace(/<pre><code([^>]*)>([\s\S]*?)<\/code><\/pre>/g, (_, attr, c) => {
+      const lang = attr.match(/language-([\w-]+)/)?.[1];
+      const raw = c
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#39;", "'")
+        .replaceAll("&amp;", "&");
+      return `<pre><button class="copy">复制</button><code>${lang && hljs.getLanguage(lang) ? hljs.highlight(raw, { language: lang }).value : c}</code></pre>`;
+    })
+    .replace(/ZZMEDIA(\d+)ZZ/g, (_, i) => parts[i] || "");
+  return (
+    (toc && heads.length
+      ? '<nav class="toc">目录 ' +
+        heads.map((t, i) => `<a href="#part-${i + 1}">${t}</a>`).join("") +
+        "</nav>"
+      : "") +
+    '<div class="prose">' +
+    html +
+    "</div>"
+  );
+}
+const items = (d, k) => d.sections.find((s) => s.key === k)?.items || [];
+const pages = (i) =>
+  [
+    ["", "概览", i.body],
+    ["quick-start", "快速开始", i.start],
+    ...(i.docs || []).map((x) => [
+      "documentation/" + x.slug,
+      x.title,
+      x.body,
+      x.level,
+    ]),
+    ["examples", "使用案例", i.examples],
+    ["changelog", "更新日志", i.changes],
+  ].filter((x) => !x[0] || x[2]);
+export function routes(d) {
+  return [
+    "",
+    "blog",
+    "projects",
+    ...items(d, "blog").map((i) => "blog/" + i.slug),
+    ...items(d, "projects").flatMap((i) =>
+      pages(i).map(([id]) => "projects/" + i.slug + (id ? "/" + id : "")),
+    ),
+  ];
+}
+const tags = (i) =>
+  (i.tags || "")
+    .split(/[,，]/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+const card = (i, k) =>
+  `<a class="card" data-tags="${esc(tags(i).join("|"))}" href="/${k}/${esc(i.slug)}/">${img(i.cover)}<div><small>${esc(i.date)}　${esc(tags(i).join(" · "))}</small><h3>${esc(i.title)} ↗</h3><p>${esc(i.summary)}</p></div></a>`;
+export function render(d, path) {
+  const p = d.profile,
+    [k, id, ...rest] = path.split("/"),
+    list = items(d, k),
+    entry = list.find((x) => x.slug === id);
+  const contacts = `<div class="links">${p.email ? link("mailto:" + p.email, p.email) : ""}${link(p.github, "GitHub")}${link(p.scholar, "Scholar")}${link(p.social, "社交主页")}${link(p.pdf, "下载简历 PDF")}</div>`;
+  const name = esc(p.name || "个人主页");
+  let title = entry?.title || labels[k] || "个人主页",
+    main = "";
+  if (!k) {
+    main = `<div class="home"><aside>${img(p.avatar, "avatar") || `<div class="seal">${name.slice(0, 1)}</div>`}<h1>${name}</h1><b>${esc(p.role)}</b><p>${esc(p.org)}</p><hr><small>研究方向</small><p>${esc(p.topics)}</p>${contacts}</aside><div>${d.sections
+      .filter((s) => s.items.length)
+      .map(({ key, items: a }) => {
+        const cards = ["blog", "projects"].includes(key);
+        const body = cards
+          ? `<div class="cards">${
+              a
+                .filter((i) => i.featured)
+                .slice(0, 4)
+                .map((i) => card(i, key))
+                .join("") ||
+              a
+                .slice(0, 2)
+                .map((i) => card(i, key))
+                .join("")
+            }</div>`
+          : a
+              .map((i) =>
+                i.title
+                  ? `<div class="line"><time>${esc(i.date)}</time><div><b>${link(i.url, i.title) || esc(i.title)}</b><p>${esc(i.summary)}</p>${img(i.cover)}</div></div>`
+                  : md(i.body),
+              )
+              .join("");
+        return `<section id="${key}"><h2>${labels[key]} <small>${key.toUpperCase()}</small>${cards ? `<a href="/${key}/">查看全部 →</a>` : ""}</h2>${body}${key === "contact" ? contacts : ""}</section>`;
+      })
+      .join("")}</div></div>`;
+  } else if (!entry) {
+    main = `<h1>${labels[k]}</h1><nav class="filters">${["全部", ...new Set(list.flatMap(tags))].map((t) => `<button>${esc(t)}</button>`).join("")}</nav><div class="cards">${list.map((i) => card(i, k)).join("")}</div>`;
+  } else {
+    const i = entry,
+      hero = `<small>${esc(i.date)}　${esc(i.tags)}</small><h1>${img(i.logo, "logo")}${esc(title)}</h1><p>${esc(i.summary)}</p><div class="links">${link(i.repo, "源码")}${link(i.demo, "在线演示")}${link(i.download, "下载")}${link(i.url, "相关资源")}</div>`;
+    if (k === "blog") {
+      const others = list
+        .filter((x) => x !== i)
+        .sort(
+          (a, b) =>
+            Number(tags(b).some((t) => tags(i).includes(t))) -
+            Number(tags(a).some((t) => tags(i).includes(t))),
+        );
+      main = `<article>${hero}约 ${Math.ceil((i.body || " ").length / 400)} 分钟阅读${img(i.cover)}${player(i.video)}${md(i.body, true)}<hr>相关阅读<div class="cards">${others
+        .slice(0, 2)
+        .map((x) => card(x, k))
+        .join("")}</div></article>`;
+    } else {
+      const all = pages(i),
+        n = all.findIndex((a) => a[0] === rest.join("/")),
+        cur = all[n];
+      const tab = (a, l = "") =>
+        a
+          ? `<a class="${a === cur ? "active" : ""}" style="padding-left:${Math.min(4, Number(a[3]) || 1)}em" href="/projects/${esc(id)}/${a[0] ? esc(a[0]) + "/" : ""}">${l}${esc(a[1])}</a>`
+          : "";
+      title += " · " + cur[1];
+      main = `<div style="--blue:${/^#[0-9a-f]{6}$/i.test(i.color) ? i.color : "var(--ink)"}">${hero}<div class="home"><aside class="docs">${all.map((a, j) => (a[0].startsWith("documentation/") && !all[j - 1][0].startsWith("documentation/") ? "<small>配套文档</small>" : "") + tab(a)).join("")}</aside><div>${n ? "<h2>" + esc(cur[1]) + "</h2>" : img(i.cover) + player(i.video)}${md(cur[2], true)}<hr><nav>${tab(all[n - 1], "← ")}${tab(all[n + 1], "下一篇 · ")}</nav></div></div></div>`;
+    }
+  }
+  const nav = [
+    "education",
+    "work",
+    "papers",
+    "projects",
+    "blog",
+    "awards",
+    "contact",
+  ]
+    .filter((x) => items(d, x).length)
+    .map(
+      (x) =>
+        `<a href="/${["projects", "blog"].includes(x) ? x + "/" : "#" + x}">${labels[x]}</a>`,
+    )
+    .join("");
+  return {
+    title: title + " | " + (p.name || ""),
+    html: `${d.sample ? '<div class="notice">示例网站 · 所有人物、经历及成果均为演示内容</div>' : ""}<header><nav><a class="brand" href="/">${name} <small> / HOME</small></a>${nav}<button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
+  };
+}

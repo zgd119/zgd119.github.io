@@ -1,0 +1,218 @@
+{
+  "sample": true,
+  "profile": {
+    "name": "林知远",
+    "role": "博士研究生",
+    "org": "示例大学 · 信息科学学院",
+    "topics": "数据可视化 / 城市计算 / 开放科学",
+    "email": "research@example.org",
+    "github": "https://github.com/"
+  },
+  "sections": [
+    {
+      "key": "about",
+      "items": [
+        {
+          "body": "我研究如何将复杂的城市数据转化为可理解、可复现的证据。目前关注步行可达性、传感器数据质量与开放研究工具。"
+        }
+      ]
+    },
+    {
+      "key": "news",
+      "items": [
+        {
+          "date": "2026.06",
+          "title": "发布 Atlas 城市观测图谱",
+          "url": "/projects/atlas/"
+        },
+        {
+          "date": "2026.05",
+          "title": "更新时序信号分析教程"
+        }
+      ]
+    },
+    {
+      "key": "education",
+      "items": [
+        {
+          "date": "2023 — 至今",
+          "title": "示例大学 · 计算机科学与技术",
+          "summary": "博士研究生，研究方向为可视分析。"
+        },
+        {
+          "date": "2019 — 2023",
+          "title": "示例大学 · 数据科学",
+          "summary": "工学学士"
+        }
+      ]
+    },
+    {
+      "key": "work",
+      "items": [
+        {
+          "date": "2025.07 — 09",
+          "title": "城市数据实验室 · 研究实习生",
+          "summary": "负责空间数据清洗与交互式地图原型开发。"
+        }
+      ]
+    },
+    {
+      "key": "papers",
+      "items": [
+        {
+          "title": "面向街区尺度的步行可达性可视分析",
+          "date": "2026",
+          "summary": "林知远等 · 示例研究报告"
+        }
+      ]
+    },
+    {
+      "key": "projects",
+      "items": [
+        {
+          "slug": "atlas",
+          "title": "Atlas · 城市观测图谱",
+          "tags": "空间分析，数据可视化",
+          "summary": "把按街区采集的观测点汇总到规则网格，比较不同区域的步行可达性。",
+          "color": "#176963",
+          "cover": "/atlas.svg",
+          "featured": true,
+          "date": "2026.06",
+          "body": "## 研究目标\n\n把按街区采集的观测点汇总到规则网格，比较不同区域的步行可达性。\n\n## 处理流程\n\n原始数据 → 格式检查 → 计算 → 人工复核。",
+          "start": "## 运行示例\n\n在 SQLite 中创建 samples(site TEXT, minutes INTEGER) 表，导入文档中的 CSV，然后执行查询。\n\n```sql\nSELECT site, AVG(minutes) FROM samples GROUP BY site;\n```",
+          "docs": [
+            {
+              "slug": "input",
+              "title": "输入数据",
+              "body": "## 最小输入\n\n```text\nsite,minutes\nEast,12\nWest,18\n```\n\n数据仅供演示。"
+            },
+            {
+              "slug": "check",
+              "level": 2,
+              "title": "结果校验",
+              "body": "## 预期结果\n\n东西两个街区的平均步行时间相差 6 分钟。\n\n若结果不一致，请先检查输入顺序及缺失值。"
+            }
+          ],
+          "examples": "## 实验记录\n\n东西两个街区的平均步行时间相差 6 分钟。\n\n![项目封面](/atlas.svg)",
+          "changes": "## v1.0\n\n发布可复现的最小示例。"
+        },
+        {
+          "slug": "signal",
+          "title": "Signal · 时序信号分析",
+          "tags": "Python，信号处理",
+          "summary": "用滑动窗口平滑传感器读数，同时保留原始信号用于核查。",
+          "color": "#3854a0",
+          "cover": "/signal.svg",
+          "featured": true,
+          "date": "2026.05",
+          "body": "## 研究目标\n\n用滑动窗口平滑传感器读数，同时保留原始信号用于核查。\n\n## 处理流程\n\n原始数据 → 格式检查 → 计算 → 人工复核。",
+          "start": "## 运行示例\n\n使用 Python 3 运行以下代码。\n\n```python\nx = [4, 6, 8, 7]\nprint([sum(x[i:i+3])/3 for i in range(len(x)-2)])\n```",
+          "docs": [
+            {
+              "slug": "input",
+              "title": "输入数据",
+              "body": "## 最小输入\n\n```text\n[4, 6, 8, 7]\n```\n\n数据仅供演示。"
+            },
+            {
+              "slug": "check",
+              "level": 2,
+              "title": "结果校验",
+              "body": "## 预期结果\n\n窗口宽度为 3 时，两次均值分别为 6 和 7。\n\n若结果不一致，请先检查输入顺序及缺失值。"
+            }
+          ],
+          "examples": "## 实验记录\n\n窗口宽度为 3 时，两次均值分别为 6 和 7。\n\n![项目封面](/signal.svg)",
+          "changes": "## v1.0\n\n发布可复现的最小示例。"
+        },
+        {
+          "slug": "folio",
+          "title": "Folio · 文献索引",
+          "tags": "知识管理，Python",
+          "summary": "用关键词建立可追溯的文献索引，快速筛选阅读清单。",
+          "color": "#97542d",
+          "cover": "/folio.svg",
+          "featured": true,
+          "date": "2026.04",
+          "body": "## 研究目标\n\n用关键词建立可追溯的文献索引，快速筛选阅读清单。\n\n## 处理流程\n\n原始数据 → 格式检查 → 计算 → 人工复核。",
+          "start": "## 运行示例\n\n使用 Python 3 运行以下代码。\n\n```python\ntitles = ['Graph learning', 'Data ethics']\nprint([t for t in titles if 'graph' in t.lower()])\n```",
+          "docs": [
+            {
+              "slug": "input",
+              "title": "输入数据",
+              "body": "## 最小输入\n\n```text\n['Graph learning', 'Data ethics']\n```\n\n数据仅供演示。"
+            },
+            {
+              "slug": "check",
+              "level": 2,
+              "title": "结果校验",
+              "body": "## 预期结果\n\n以 graph 检索两条题录，返回 Graph learning。\n\n若结果不一致，请先检查输入顺序及缺失值。"
+            }
+          ],
+          "examples": "## 实验记录\n\n以 graph 检索两条题录，返回 Graph learning。\n\n![项目封面](/folio.svg)",
+          "changes": "## v1.0\n\n发布可复现的最小示例。"
+        }
+      ]
+    },
+    {
+      "key": "blog",
+      "items": [
+        {
+          "slug": "atlas-notes",
+          "title": "如何读懂一张可达性地图",
+          "summary": "把按街区采集的观测点汇总到规则网格，比较不同区域的步行可达性。",
+          "featured": true,
+          "date": "2026.06",
+          "tags": "空间分析，数据可视化",
+          "body": "## 先看单位\n\n地图上的色块代表步行时间。比较两个街区前，应先确认起点和目的地的定义一致。\n\n![图谱示意](/atlas.svg)\n\n|街区|分钟|\n|---|---|\n|东区|12|\n|西区|18|"
+        },
+        {
+          "slug": "signal-notes",
+          "title": "用三行 Python 平滑信号",
+          "summary": "用滑动窗口平滑传感器读数，同时保留原始信号用于核查。",
+          "featured": true,
+          "date": "2026.05",
+          "tags": "Python，信号处理",
+          "body": "## 运行示例\n\n使用 Python 3 运行以下代码。\n\n```python\nx = [4, 6, 8, 7]\nprint([sum(x[i:i+3])/3 for i in range(len(x)-2)])\n```\n\n## 算术平均\n\n$$\\bar{x}=\\frac{1}{n}\\sum_{i=1}^n x_i$$"
+        },
+        {
+          "slug": "folio-notes",
+          "title": "给文献库建立可检索的索引",
+          "summary": "用关键词建立可追溯的文献索引，快速筛选阅读清单。",
+          "featured": true,
+          "date": "2026.04",
+          "tags": "知识管理，Python",
+          "body": "## 保留原始标题\n\n检索时统一大小写，展示时保留原文。\n\n## 运行示例\n\n使用 Python 3 运行以下代码。\n\n```python\ntitles = ['Graph learning', 'Data ethics']\nprint([t for t in titles if 'graph' in t.lower()])\n```"
+        }
+      ]
+    },
+    {
+      "key": "awards",
+      "items": [
+        {
+          "date": "2025",
+          "title": "研究生学术创新奖 · 示例大学"
+        }
+      ]
+    },
+    {
+      "key": "skills",
+      "items": [
+        {
+          "title": "科学计算",
+          "summary": "Python / SQL / R"
+        },
+        {
+          "title": "可视化",
+          "summary": "D3.js / WebGL"
+        }
+      ]
+    },
+    {
+      "key": "contact",
+      "items": [
+        {
+          "body": "欢迎就开放数据与科研合作通过邮件联系。"
+        }
+      ]
+    }
+  ]
+}
