@@ -3,7 +3,6 @@ export const labels = {
   news: "最新动态",
   education: "教育经历",
   work: "工作经历",
-  papers: "科研成果",
   projects: "项目",
   blog: "博客",
   awards: "荣誉奖项",

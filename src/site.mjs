@@ -189,7 +189,6 @@ export function render(d, path) {
   const nav = [
     "education",
     "work",
-    "papers",
     "projects",
     "blog",
     "awards",
