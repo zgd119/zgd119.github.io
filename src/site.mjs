@@ -123,9 +123,17 @@ export function render(d, path) {
   let title = entry?.title || labels[k] || "个人主页",
     main = "";
   if (!k) {
-    main = `<div class="home"><aside>${img(p.avatar, "avatar") || `<div class="seal">${name.slice(0, 1)}</div>`}<h1>${name}</h1><b>${esc(p.role)}</b><p>${esc(p.org)}</p><hr><small>研究方向</small><p>${esc(p.topics)}</p>${contacts}</aside><div>${d.sections
-      .filter((s) => s.items.length)
-      .map(({ key, items: a }) => {
+    const intro =
+      d.sections[0]?.key === "about" ? items(d, "about")[0]?.body : "";
+    main = `<div class="folio"><div class="intro">
+    <div class="identity"><div class="byline">${[p.role, p.org].filter(Boolean).map(esc).join("　/　")}</div>
+    <h1>${name}</h1><div class="topics">${esc(p.topics)}</div>
+    ${intro ? md(intro) : ""}
+    ${contacts}</div>
+    <div class="print">${img(p.avatar, "portrait") || '<div class="landscape" aria-hidden="true"></div>'}</div>
+    </div>${d.sections
+      .filter((s) => s.items.length && !(intro && s.key === "about"))
+      .map(({ key, items: a }, index) => {
         const cards = ["blog", "projects"].includes(key);
         const body = cards
           ? `<div class="cards">${
@@ -146,9 +154,9 @@ export function render(d, path) {
                   : md(i.body),
               )
               .join("");
-        return `<section id="${key}"><h2>${labels[key]} <small>${key.toUpperCase()}</small>${cards ? `<a href="/${key}/">查看全部 →</a>` : ""}</h2>${body}${key === "contact" ? contacts : ""}</section>`;
+        return `<section id="${key}"><h2><small>${String(index + 1).padStart(2, "0")} / ${key.toUpperCase()}</small>${labels[key]}${cards ? `<a href="/${key}/">查看全部 →</a>` : ""}</h2>${body}${key === "contact" ? contacts : ""}</section>`;
       })
-      .join("")}</div></div>`;
+      .join("")}</div>`;
   } else if (!entry) {
     main = `<h1>${labels[k]}</h1><nav class="filters">${["全部", ...new Set(list.flatMap(tags))].map((t) => `<button>${esc(t)}</button>`).join("")}</nav><div class="cards">${list.map((i) => card(i, k)).join("")}</div>`;
   } else {
@@ -195,6 +203,6 @@ export function render(d, path) {
     .join("");
   return {
     title: title + " | " + (p.name || ""),
-    html: `${d.sample ? '<div class="notice">示例网站 · 所有人物、经历及成果均为演示内容</div>' : ""}<header><nav><a class="brand" href="/">${name} <small> / HOME</small></a>${nav}<button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
+    html: `${d.sample ? '<div class="notice">示例网站 · 所有人物、经历及成果均为演示内容</div>' : ""}<header><nav><a class="brand" href="/"><i aria-hidden="true"></i>${name}</a><div id="navigation">${nav}</div><button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button><button id="menu" aria-expanded="false" aria-controls="navigation">菜单</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
   };
 }

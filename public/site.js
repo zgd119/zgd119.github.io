@@ -1,5 +1,18 @@
 const root = document.documentElement,
   dialog = document.querySelector("dialog");
+const menu = document.querySelector("#menu"),
+  navigation = document.querySelector("#navigation");
+if (menu) {
+  menu.onclick = () =>
+    menu.setAttribute(
+      "aria-expanded",
+      String(navigation.classList.toggle("open")),
+    );
+  navigation.onclick = () => {
+    navigation.classList.remove("open");
+    menu.setAttribute("aria-expanded", "false");
+  };
+}
 root.classList.toggle("dark", localStorage.theme === "dark");
 document.querySelector("#theme").onclick = () =>
   (localStorage.theme = root.classList.toggle("dark") ? "dark" : "light");
