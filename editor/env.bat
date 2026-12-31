@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0.."
-set "PATH=%ProgramFiles%\GitHub CLI;%ProgramFiles%\Git\cmd;%LocalAppData%\Programs\Git\cmd;%PATH%"
+set "PATH=%ProgramFiles%\GitHub CLI;%~dp0..\.local\gh\bin;%ProgramFiles%\Git\cmd;%LocalAppData%\Programs\Git\cmd;%PATH%"
 set ASTRO_TELEMETRY_DISABLED=1
 for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\GitForWindows" /v InstallPath 2^>nul') do set "PATH=%%B\cmd;%PATH%"
 for /f "tokens=2,*" %%A in ('reg query "HKCU\SOFTWARE\GitForWindows" /v InstallPath 2^>nul') do set "PATH=%%B\cmd;%PATH%"

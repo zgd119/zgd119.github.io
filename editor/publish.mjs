@@ -1,13 +1,16 @@
 import fs from "node:fs";
+import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { published, validate } from "../src/model.mjs";
 const run = promisify(execFile);
 const win = process.platform === "win32";
-const ghPath =
-  win && fs.existsSync("C:/Program Files/GitHub CLI/gh.exe")
-    ? "C:/Program Files/GitHub CLI/gh.exe"
-    : "gh";
+const ghPath = win
+  ? [
+      path.join(process.env.ProgramFiles || "C:/Program Files", "GitHub CLI", "gh.exe"),
+      path.resolve(".local/gh/bin/gh.exe"),
+    ].find((file) => fs.existsSync(file)) || "gh"
+  : "gh";
 export async function cmd(bin, ...args) {
   try {
     return (
@@ -24,6 +27,10 @@ export async function cmd(bin, ...args) {
       })
     ).stdout.trim();
   } catch (e) {
+    if (bin === "gh" && e.code === "ENOENT")
+      throw Error("找不到 GitHub CLI（gh）。请安装后重启管理工具，再双击「连接GitHub.bat」登录。");
+    if (bin === "gh" && e.code === 4)
+      throw Error("GitHub CLI 尚未登录，请双击「连接GitHub.bat」完成授权后再发布。");
     throw Error((e.stderr || e.stdout || e.message).slice(-1600));
   }
 }

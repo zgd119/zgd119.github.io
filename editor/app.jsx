@@ -4,7 +4,6 @@ import {
   labels,
   keys,
   fields,
-  empty,
   published,
   validate,
 } from "../src/model.mjs";
@@ -358,7 +357,7 @@ function App() {
       validate(clean);
       if (
         !confirm(
-          "即将公开个人资料、以下内容及引用文件，并提交网站源码。请检查隐私和示例标识。\\n".replace(
+          "即将公开个人资料、以下内容及引用文件，并提交网站源码。请核对联系方式和公开内容。\\n".replace(
             "\\n",
             "\n",
           ) +
@@ -414,11 +413,7 @@ function App() {
         {tab === "home" && (
           <>
             <h1>{d.profile.name || "我的主页"}</h1>
-            <p>
-              {d.sample
-                ? "示例模式 · 可在网站设置中清空示例后重新填写。"
-                : "在左侧选择要编辑的栏目。"}
-            </p>
+            <p>在左侧选择要编辑的栏目。</p>
             <div className="tiles">
               {d.sections.map((s) => (
                 <button key={s.key} onClick={() => go(s.key)}>
@@ -497,32 +492,14 @@ function App() {
             <p>
               <input
                 type="checkbox"
-                checked={!!d.sample}
+                checked={!d.hideResumeBanner}
                 onChange={() => {
-                  d.sample = !d.sample;
+                  d.hideResumeBanner = !d.hideResumeBanner;
                   update();
                 }}
               />
-              显示示例横幅
+              显示「个人简历 · 考研复试与求职」横幅
             </p>
-            {d.sample && (
-              <button
-                onClick={async () => {
-                  if (
-                    confirm(
-                      "清空全部个人资料和栏目（包括已修改内容）？将先备份，媒体保留。",
-                    )
-                  ) {
-                    await save();
-                    model = empty();
-                    await save(true);
-                    go("home");
-                  }
-                }}
-              >
-                清空示例并开始填写
-              </button>
-            )}
           </>
         )}
       </main>

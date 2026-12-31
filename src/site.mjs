@@ -140,7 +140,7 @@ export function render(d, path) {
     .map(([label, v]) => `<div><dt>${label}</dt><dd>${v}</dd></div>`)
     .join("");
   const contactBlock = `<dl class="contact-info">${details}</dl><div class="links">${social}</div>`;
-  let title = entry?.title || labels[k] || "个人主页",
+  let title = entry?.title || labels[k] || "个人简历",
     main = "";
   if (!k) {
     const intro =
@@ -152,7 +152,7 @@ export function render(d, path) {
     ${contacts}</div>
     <div class="print">${img(p.avatar, "portrait") || '<div class="landscape" aria-hidden="true"></div>'}</div>
     </div>${d.sections
-      .filter((s) => s.items.length && !(intro && s.key === "about"))
+      .filter((s) => s.items.length && (s.key !== "about" || (!intro && s.items[0]?.body?.trim())))
       .map(({ key, items: a }, index) => {
         const cards = ["blog", "projects"].includes(key);
         const body = cards
@@ -214,7 +214,7 @@ export function render(d, path) {
     )
     .join("");
   return {
-    title: title + " | " + (p.name || ""),
-    html: `${d.sample ? '<div class="notice">示例网站 · 所有人物、经历及成果均为演示内容</div>' : ""}<header><nav><a class="brand" href="/"><i aria-hidden="true"></i>${name}</a><div id="navigation">${nav}</div><button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button><button id="menu" aria-expanded="false" aria-controls="navigation">菜单</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
+    title: p.name ? (k ? title + " | " + p.name : p.name + " | 个人简历") : title,
+    html: `${!d.hideResumeBanner ? '<div class="notice">个人简历 · 考研复试与求职</div>' : ""}<header><nav><a class="brand" href="/"><i aria-hidden="true"></i>${name}</a><div id="navigation">${nav}</div><button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button><button id="menu" aria-expanded="false" aria-controls="navigation">菜单</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
   };
 }
