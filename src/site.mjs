@@ -135,6 +135,8 @@ export function render(d, path) {
         : esc(phone),
     ],
     ["邮箱", email],
+    ["微信号", esc(p.wechat?.trim())],
+    ["QQ 号", esc(p.qq?.trim())],
   ]
     .filter(([, v]) => v)
     .map(([label, v]) => `<div><dt>${label}</dt><dd>${v}</dd></div>`)
@@ -145,12 +147,13 @@ export function render(d, path) {
   if (!k) {
     const intro =
       d.sections[0]?.key === "about" ? items(d, "about")[0]?.body : "";
-    main = `<div class="folio"><div class="intro">
-    <div class="identity"><div class="byline">${[p.role, p.org].filter(Boolean).map(esc).join("　/　")}</div>
-    <h1>${name}</h1><div class="topics">${esc(p.topics)}</div>
-    ${intro ? md(intro) : ""}
-    ${contacts}</div>
-    <div class="print">${img(p.avatar, "portrait") || '<div class="landscape" aria-hidden="true"></div>'}</div>
+    const photo = safe(p.avatar);
+    main = `<div class="folio"><div class="intro${photo ? " with-photo" : ""}">
+    <div class="identity"><div class="identity-heading"><div class="byline">${[p.role, p.org].filter(Boolean).map(esc).join("　/　")}</div>
+    <h1>${name}</h1><div class="topics">${esc(p.topics)}</div></div>
+    <div class="identity-body">${intro ? md(intro) : ""}
+    ${contacts}</div></div>
+    ${photo ? `<img class="portrait" src="${photo}" alt="${name}的证件照">` : '<div class="landscape" aria-hidden="true"></div>'}
     </div>${d.sections
       .filter((s) => s.items.length && (s.key !== "about" || (!intro && s.items[0]?.body?.trim())))
       .map(({ key, items: a }, index) => {

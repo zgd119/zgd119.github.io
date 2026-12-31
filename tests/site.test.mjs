@@ -24,10 +24,27 @@ test("contact details share the profile and omit empty phone numbers", () => {
   assert.match(contact(), /测试用户/);
   assert.match(contact(), /mailto:test@example.org/);
   assert.doesNotMatch(contact(), /手机号|tel:/);
+  assert.doesNotMatch(contact(), /微信号|QQ 号/);
+  data.profile.wechat = " wx_test&123 ";
+  data.profile.qq = "00123456";
+  assert.match(contact(), /微信号<\/dt><dd>wx_test&amp;123<\/dd>/);
+  assert.match(contact(), /QQ 号<\/dt><dd>00123456<\/dd>/);
   data.profile.phone = "+86 138-0000-0000";
   assert.match(contact(), /href="tel:\+8613800000000"/);
   data.profile.name = "新姓名";
   assert.match(contact(), /新姓名/);
+});
+test("a resume portrait replaces the landscape only when present", () => {
+  const data = empty();
+  data.profile.name = "小明";
+  const home = () => render(data, "").html;
+  assert.match(home(), /class="landscape"/);
+  data.profile.avatar = "/uploads/photo.webp";
+  assert.match(home(), /class="portrait" src="\/uploads\/photo.webp" alt="小明的证件照"/);
+  assert.doesNotMatch(home(), /class="landscape"/);
+  assert.ok(references(published(data)).has(data.profile.avatar));
+  data.profile.avatar = "";
+  assert.doesNotMatch(home(), /class="portrait"/);
 });
 test("published snapshot and navigation", () => {
   validate(d);

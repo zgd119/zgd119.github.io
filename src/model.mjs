@@ -13,9 +13,11 @@ export const fields = {
   role: "职位",
   org: "学校或单位",
   topics: "研究方向",
-  avatar: "头像",
+  avatar: "证件照",
   pdf: "PDF 简历",
   phone: "手机号",
+  wechat: "微信号",
+  qq: "QQ 号",
   email: "邮箱",
   github: "GitHub",
   scholar: "Google Scholar",
@@ -42,7 +44,7 @@ export const fields = {
   draft: "仅草稿",
 };
 export const profile =
-  "name phone email role org topics avatar pdf github scholar social".split(" ");
+  "name phone email wechat qq role org topics avatar pdf github scholar social".split(" ");
 export function keys(k) {
   if (k === "profile") return profile;
   if (k === "docs") return ["title", "slug", "level", "body"];

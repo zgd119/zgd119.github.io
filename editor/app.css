@@ -1,3 +1,26 @@
+.photo-editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 8px;
+}
+.photo-editor img {
+  width: 100px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.photo-editor small,
+.photo-editor summary {
+  display: block;
+  margin-top: 6px;
+  color: #476583;
+}
+.photo-editor summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
 * {
   box-sizing: border-box;
 }

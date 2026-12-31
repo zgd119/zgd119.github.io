@@ -116,18 +116,21 @@ async function send(file, done) {
     alert(e.message);
   }
 }
-function Upload({ onFile }) {
+const photoTypes = "image/jpeg,image/png,image/webp";
+function Upload({ onFile, photo = false, label = "上传文件" }) {
   return (
     <label className="upload">
-      ＋ 上传文件
+      ＋ {label}
       <input
         type="file"
         hidden
-        accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf"
+        accept={photo ? photoTypes : photoTypes + ",image/gif,video/mp4,video/webm,application/pdf"}
         onChange={(e) => {
           const f = e.target.files[0];
-          if (f) onFile(f);
           e.target.value = "";
+          if (photo && f && !photoTypes.split(",").includes(f.type))
+            return alert("请选择 JPG、PNG 或 WebP 格式的证件照。");
+          if (f) onFile(f);
         }}
       />
     </label>
@@ -146,10 +149,25 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
         return (
           <div className="field" key={key}>
             <b>{fields[key]}</b>
-            {key === "phone" && (
-              <small>　选填，发布后号码会公开显示在网站和仓库中。</small>
+            {["phone", "wechat", "qq"].includes(key) && (
+              <small>　选填，发布后会公开显示在网站和仓库中。</small>
             )}
-            {bool ? (
+            {key === "avatar" ? (
+              <div className="photo-editor">
+                {value && <img src={value} alt="证件照预览" />}
+                <div>
+                  <Upload photo label={value ? "更换证件照" : "上传证件照"}
+                    onFile={(f) => send(f, change)} />
+                  {value && <button onClick={() => change("")}>移除照片</button>}
+                  <small>建议使用竖版 JPG、PNG 或 WebP。发布后照片将公开。</small>
+                  <details>
+                    <summary>使用媒体库路径或图片网址</summary>
+                    <input aria-label="证件照地址" value={value}
+                      onChange={(e) => change(e.target.value.trim())} />
+                  </details>
+                </div>
+              </div>
+            ) : bool ? (
               <input
                 aria-label={fields[key]}
                 type="checkbox"
@@ -160,7 +178,7 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
               <Markdown text={value} change={change} />
             ) : (
               <>
-                {["avatar", "cover", "video", "pdf", "logo"].includes(key) && (
+                {["cover", "video", "pdf", "logo"].includes(key) && (
                   <Upload onFile={(f) => send(f, change)} />
                 )}
                 <input
@@ -445,6 +463,8 @@ function App() {
                 "name",
                 "phone",
                 "email",
+                  "wechat",
+                  "qq",
                 "github",
                 "scholar",
                 "social",
