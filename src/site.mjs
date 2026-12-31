@@ -1,4 +1,5 @@
 import { marked } from "marked";
+import { createHash } from "node:crypto";
 import sanitize from "sanitize-html";
 import katex from "katex";
 import hljs from "highlight.js";
@@ -81,7 +82,25 @@ export function md(input = "", toc = false) {
     "</div>"
   );
 }
-const items = (d, k) => d.sections.find((s) => s.key === k)?.items || [];
+function withSlugs(list, prefix) {
+  const used = new Set(list.map((i) => i.slug).filter(Boolean));
+  return list.map((i) => {
+    if (i.slug?.trim()) return i;
+    const base = prefix + "-" + createHash("sha256").update(i.title || "").digest("hex").slice(0, 10);
+    let slug = base;
+    for (let n = 2; used.has(slug); n++) slug = base + "-" + n;
+    used.add(slug);
+    return { ...i, slug };
+  });
+}
+function items(d, k) {
+  const list = d.sections.find((s) => s.key === k)?.items || [];
+  if (k !== "projects") return list;
+  return withSlugs(list, "project").map((i) => ({
+    ...i,
+    docs: withSlugs(i.docs || [], "doc"),
+  }));
+}
 const pages = (i) =>
   [
     ["", "概览", i.body],
@@ -106,18 +125,46 @@ export function routes(d) {
     ),
   ];
 }
-const tags = (i) =>
-  (i.tags || "")
-    .split(/[,，]/)
+const tags = (i, k) =>
+  (i.tags?.trim() || (k === "projects" && i.body?.match(/^\s*(?:\*\*)?技术栈(?:\*\*)?\s*[:：]\s*([^\n]+)/m)?.[1]) || "")
+    .split(/[,，、]/)
     .map((x) => x.trim())
     .filter(Boolean);
-const card = (i, k) =>
-  `<a class="card" data-tags="${esc(tags(i).join("|"))}" href="/${k}/${esc(i.slug)}/">${img(i.cover)}<div><small>${esc(i.date)}　${esc(tags(i).join(" · "))}</small><h3>${esc(i.title)} ↗</h3><p>${esc(i.summary)}</p></div></a>`;
+function projectSummary(i) {
+  if (i.summary?.trim()) return esc(i.summary);
+  const text = (i.body || "").trim()
+    .replace(/^(?:\*\*)?项目描述(?:\*\*)?\s*[:：]\s*/, "")
+    .split(/\n\s*\n|^\s*(?:\*\*)?技术栈(?:\*\*)?\s*[:：]/m)[0];
+  const plain = sanitize(marked.parse(text), { allowedTags: [] })
+    .replace(/\s+/g, " ").trim();
+  const chars = Array.from(plain);
+  if (chars.length <= 110) return plain;
+  const excerpt = chars.slice(0, 110).join("");
+  const end = excerpt.lastIndexOf("。");
+  return end >= 45 ? excerpt.slice(0, end + 1) : excerpt.trimEnd() + "…";
+}
+function card(i, k) {
+  const tech = tags(i, k);
+  const href = `/${k}/${esc(i.slug)}/`;
+  if (k === "projects") {
+    const summary = projectSummary(i);
+    const links = [link(i.repo, "源码"), link(i.demo, "在线演示"), link(i.url, "相关链接"), link(i.download, "下载")].filter(Boolean);
+    const detail = i.body?.trim() || i.video || i.cover || i.logo || pages(i).length > 1;
+    const heading = detail ? `<a href="${href}">${esc(i.title)} ↗</a>` : esc(i.title);
+    return `<div class="card project-card" data-tags="${esc(tech.join("|"))}">
+      ${img(i.cover)}${i.date ? `<small>${esc(i.date)}</small>` : ""}
+      <h3>${heading}</h3>${summary ? `<p>${summary}</p>` : ""}
+      ${tech.length ? `<ul>${tech.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      ${links.length ? `<nav>${links.join("")}</nav>` : ""}
+    </div>`;
+  }
+  return `<a class="card" data-tags="${esc(tech.join("|"))}" href="${href}">${img(i.cover)}<div><small>${esc(i.date)}　${esc(tech.join(" · "))}</small><h3>${esc(i.title)} ↗</h3><p>${esc(i.summary)}</p></div></a>`;
+}
 export function render(d, path) {
   const p = d.profile,
     [k, id, ...rest] = path.split("/"),
     list = items(d, k),
-    entry = list.find((x) => x.slug === id);
+    entry = id && list.find((x) => x.slug === id);
   const blogUrl = p.blogUrl?.trim() || "";
   const blogLink = /^https?:\/\//i.test(blogUrl) ? link(blogUrl, "个人博客") : "";
   const social = `${link(p.github, "GitHub")}${blogLink}${link(p.scholar, "Scholar")}${link(p.social, "社交主页")}${link(p.pdf, "下载简历 PDF")}`;
@@ -158,7 +205,8 @@ export function render(d, path) {
     ${photo ? `<img class="portrait" src="${photo}" alt="${name}的证件照">` : '<div class="landscape" aria-hidden="true"></div>'}
     </div>${d.sections
       .filter((s) => s.items.length && (s.key !== "about" || (!intro && s.items[0]?.body?.trim())))
-      .map(({ key, items: a }, index) => {
+      .map(({ key }, index) => {
+        const a = items(d, key);
         const cards = ["blog", "projects"].includes(key);
         const body = cards
           ? `<div class="cards">${
@@ -168,7 +216,7 @@ export function render(d, path) {
                 .map((i) => card(i, key))
                 .join("") ||
               a
-                .slice(0, 2)
+                .slice(0, key === "projects" ? 4 : 2)
                 .map((i) => card(i, key))
                 .join("")
             }</div>`
@@ -183,7 +231,7 @@ export function render(d, path) {
       })
       .join("")}</div>`;
   } else if (!entry) {
-    main = `<h1>${labels[k]}</h1><nav class="filters">${["全部", ...new Set(list.flatMap(tags))].map((t) => `<button>${esc(t)}</button>`).join("")}</nav><div class="cards">${list.map((i) => card(i, k)).join("")}</div>`;
+    main = `<h1>${labels[k]}</h1><nav class="filters">${["全部", ...new Set(list.flatMap(i => tags(i, k)))].map((t) => `<button>${esc(t)}</button>`).join("")}</nav><div class="cards">${list.map((i) => card(i, k)).join("")}</div>`;
   } else {
     const i = entry,
       hero = `<small>${esc(i.date)}　${esc(i.tags)}</small><h1>${img(i.logo, "logo")}${esc(title)}</h1><p>${esc(i.summary)}</p><div class="links">${link(i.repo, "源码")}${link(i.demo, "在线演示")}${link(i.download, "下载")}${link(i.url, "相关资源")}</div>`;

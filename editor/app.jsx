@@ -136,7 +136,23 @@ function Upload({ onFile, photo = false, label = "上传文件" }) {
     </label>
   );
 }
+const projectBasics = ["title", "date", "summary", "tags", "body", "featured", "draft"];
 function Form({ item, type, update, fieldKeys = keys(type) }) {
+  if (type === "projects") return (
+    <>
+      <p>只需填写项目名称。取消「仅草稿」后即可发布，无需填写网址。</p>
+      <Fields {...{ item, type, update }} fieldKeys={projectBasics} />
+      <details className="project-options">
+        <summary>选填 · 项目链接、封面、视频和配套文档</summary>
+        <Fields {...{ item, type, update }} fieldKeys={fieldKeys.filter(k => !projectBasics.includes(k))} />
+        <h3>配套文档</h3>
+        <List list={(item.docs ??= [])} type="docs" update={update} />
+      </details>
+    </>
+  );
+  return <Fields {...{ item, type, update, fieldKeys }} />;
+}
+function Fields({ item, type, update, fieldKeys }) {
   return (
     <>
       {fieldKeys.map((key) => {
@@ -146,9 +162,15 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
             update();
           };
         const bool = ["draft", "featured"].includes(key);
+        const label = (type === "projects" && {
+          title: "项目名称", date: "项目时间", summary: "首页简介", tags: "技术栈（逗号或顿号分隔）",
+        }[key]) || fields[key];
         return (
           <div className="field" key={key}>
-            <b>{fields[key]}</b>
+            <b>{label}</b>
+            {type === "projects" && key === "summary" && <small>留空时自动摘取正文首段。</small>}
+            {type === "projects" && key === "tags" && <small>也可直接在正文中写「技术栈：…」。</small>}
+            {key === "slug" && type !== "blog" && <small>选填，留空时根据标题自动生成。</small>}
             {["phone", "wechat", "qq"].includes(key) && (
               <small>　选填，发布后会公开显示在网站和仓库中。</small>
             )}
@@ -169,7 +191,7 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
               </div>
             ) : bool ? (
               <input
-                aria-label={fields[key]}
+                aria-label={label}
                 type="checkbox"
                 checked={!!value}
                 onChange={(e) => change(e.target.checked)}
@@ -182,7 +204,7 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
                   <Upload onFile={(f) => send(f, change)} />
                 )}
                 <input
-                  aria-label={fields[key]}
+                  aria-label={label}
                   placeholder={key === "blogUrl" ? "https://blog.example.com" : undefined}
                   type={
                     key === "color"
@@ -203,12 +225,6 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
           </div>
         );
       })}
-      {type === "projects" && (
-        <>
-          <h3>配套文档</h3>
-          <List list={(item.docs ??= [])} type="docs" update={update} />
-        </>
-      )}
     </>
   );
 }

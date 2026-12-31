@@ -1,3 +1,9 @@
+.project-options > summary {
+  cursor: pointer;
+  padding: 14px 12px;
+  color: #18528b;
+  font-weight: 600;
+}
 .photo-editor {
   display: flex;
   align-items: center;

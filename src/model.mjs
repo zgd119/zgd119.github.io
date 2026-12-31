@@ -101,7 +101,7 @@ export function validate(d) {
     for (const i of items) {
       if (keys(k).includes("title") && !i.title?.trim())
         throw Error("请补充标题 " + (labels[k] || "配套文档"));
-      if (keys(k).includes("slug")) {
+      if (k === "blog" || (keys(k).includes("slug") && i.slug?.trim())) {
         if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(i.slug || "") || used.has(i.slug))
           throw Error("网址标识重复或格式有误 " + i.title);
         used.add(i.slug);

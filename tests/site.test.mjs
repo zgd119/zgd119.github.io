@@ -55,6 +55,36 @@ test("a resume portrait replaces the landscape only when present", () => {
   data.profile.avatar = "";
   assert.doesNotMatch(home(), /class="portrait"/);
 });
+test("projects work without URLs and preview links match published routes", () => {
+  const data = empty();
+  const projects = data.sections.find(s => s.key === "projects").items;
+  projects.push(
+    { title: "简洁项目" },
+    { title: "分析工具", body: "**项目描述**：\n数据分析。\n\n**技术栈**：Java、Vue", docs: [{ title: "指南", body: "使用方法" }] },
+    { title: "分析工具", slug: "", summary: "手填简介", body: "正文", tags: "Python", date: "2026" },
+    { title: "固定链接", slug: "demo", body: "详情" },
+  );
+  validate(data);
+  const paths = routes(published(data));
+  assert.equal(new Set(paths).size, paths.length);
+  assert.ok(paths.includes("projects/demo"));
+  assert.ok(paths.some(path => path.includes("/documentation/doc-")));
+  for (const path of ["", "projects"]) {
+    const { html } = render(data, path);
+    assert.match(html, /简洁项目/);
+    assert.match(html, /<p>数据分析。<\/p>/);
+    assert.match(html, /<li>Java<\/li><li>Vue<\/li>/);
+    assert.match(html, /手填简介/);
+    assert.match(html, /2026/);
+    assert.doesNotMatch(html, /projects\/\/|undefined/);
+    const links = [...html.matchAll(/href="\/(projects\/[^"]+)\/"/g)];
+    assert.equal(links.length, 3);
+    for (const [, url] of links) assert.ok(paths.includes(url));
+  }
+  for (const path of paths) assert.doesNotThrow(() => render(data, path));
+  projects.push({ title: "重复", slug: "demo" });
+  assert.throws(() => validate(data), /重复/);
+});
 test("published snapshot and navigation", () => {
   validate(d);
   assert.deepEqual(published(d), d);

@@ -579,6 +579,39 @@ h1 {
 .card:hover h3 {
   color: var(--blue);
 }
+.project-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 4px 0 22px;
+}
+.project-card h3 {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.project-card h3 a {
+  color: inherit;
+}
+.project-card img {
+  margin-bottom: 14px;
+}
+.project-card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.project-card li {
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font: 13px/1.65 system-ui, sans-serif;
+}
+.project-card nav {
+  margin-top: 14px;
+}
 .filters button,
 .toc {
   border-radius: 0;
