@@ -11,37 +11,45 @@
       "key": "about",
       "items": [
         {}
-      ]
+      ],
+      "hidden": false
     },
     {
       "key": "news",
-      "items": []
+      "items": [],
+      "hidden": true
     },
     {
       "key": "education",
-      "items": []
+      "items": [],
+      "hidden": false
     },
     {
       "key": "projects",
-      "items": []
+      "items": [],
+      "hidden": true
     },
     {
       "key": "blog",
-      "items": []
+      "items": [],
+      "hidden": true
     },
     {
       "key": "awards",
-      "items": []
+      "items": [],
+      "hidden": false
     },
     {
       "key": "skills",
-      "items": []
+      "items": [],
+      "hidden": true
     },
     {
       "key": "contact",
       "items": [
         {}
-      ]
+      ],
+      "hidden": false
     }
   ]
 }
