@@ -21,7 +21,20 @@
     },
     {
       "key": "education",
-      "items": [],
+      "items": [
+        {
+          "title": "曲阜师范大学",
+          "draft": false,
+          "date": "2022年-至今",
+          "summary": "学而不厌，诲人不倦"
+        },
+        {
+          "title": "泰安一中",
+          "draft": false,
+          "date": "2019年-2022年",
+          "summary": "做一个幸福的人"
+        }
+      ],
       "hidden": false
     },
     {
@@ -36,7 +49,55 @@
     },
     {
       "key": "awards",
-      "items": [],
+      "items": [
+        {
+          "title": "第十七届蓝桥杯全国软件和信息技术专业人才大赛全国总决赛C/C++程序设计大学B组三等奖",
+          "draft": false,
+          "date": "2026年6月",
+          "cover": "/uploads/c85b66e3-d615-4a16-b561-9115210d2d90.webp"
+        },
+        {
+          "title": "2026 中国高校计算机大赛 - 团体程序设计天梯赛（全国总决赛 “华山论剑” 组）团队三等奖",
+          "draft": false,
+          "date": "2026年5月",
+          "cover": "/uploads/76b12778-a864-4cc8-920e-9fb6126ab895.webp"
+        },
+        {
+          "title": "团队程序设计天梯赛·普及赛-二等奖",
+          "draft": false,
+          "date": "2026年3月",
+          "cover": "/uploads/3daa5618-a1eb-435c-82ba-b8095abd083f.webp"
+        },
+        {
+          "title": "第十七届全国大学生数学竞赛（非数学A类）三等奖",
+          "draft": false,
+          "date": "2025年12月",
+          "cover": "/uploads/693ef682-85ee-4cfe-9309-0ced3a11bcff.webp"
+        },
+        {
+          "title": "曲阜师范大学2024-2025学年优秀学生（二等奖学金）",
+          "draft": false,
+          "date": "2025年10月"
+        },
+        {
+          "title": "第七届码蹄杯程序设计大赛本科院校赛道国赛铜奖",
+          "draft": false,
+          "date": "2025年8月",
+          "cover": "/uploads/297b2ee4-4009-466f-9e0c-7741eabf2b98.webp"
+        },
+        {
+          "title": "第十六届蓝桥杯全国软件和信息技术专业人才大赛全国总决赛C/C++程序设计大学B组三等奖",
+          "draft": false,
+          "date": "2025年6月",
+          "cover": "/uploads/c15dcd32-5227-4c48-bb73-15565f06ce9f.webp"
+        },
+        {
+          "title": "曲阜师范大学网络空间安全学院第二届“优炫奖学金”二等奖",
+          "draft": false,
+          "date": "2023年10月",
+          "url": "https://mp.weixin.qq.com/s/SfB7fgeLT4ks2UXGWL5KVA"
+        }
+      ],
       "hidden": false
     },
     {
