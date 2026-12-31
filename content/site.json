@@ -104,24 +104,14 @@
       "key": "skills",
       "items": [
         {
-          "title": "AI工具",
+          "title": "编程语言",
           "draft": false,
-          "summary": "熟练使用Claude Code、Codex等AI工具"
+          "summary": "熟练掌握 Java，熟悉 C/C++，理解面向对象编程思想与常用设计模式"
         },
         {
-          "title": "AI 应用",
+          "title": "数据结构与算法",
           "draft": false,
-          "summary": "了解 RAG 检索增强生成架构，掌握 LangChain4j 、Spring AI Alibaba等框架与 Qdrant 向量数据库的使用"
-        },
-        {
-          "title": "中间件与工具",
-          "draft": false,
-          "summary": "熟悉 Redis、RabbitMQ、RocketMQ、Elasticsearch、Nacos、Dubbo、Seata 等分布式组件；了解 Docker 容器化部署与 Nginx 反向代理配置；掌握 Git、Maven 等开发工具"
-        },
-        {
-          "title": "Web 开发框架",
-          "draft": false,
-          "summary": "熟练掌握 Spring Boot、Spring MVC、MyBatis-Plus，理解 Spring IOC/AOP 原理；了解 Spring Security 认证授权机制"
+          "summary": " 熟悉常见数据结构（链表、栈、队列、树、图）及排序、查找等基础算法 "
         },
         {
           "title": "计算机网络",
@@ -134,14 +124,24 @@
           "summary": "熟悉 Linux 常用命令与 Shell 脚本，理解进程/线程模型与内存管理机制"
         },
         {
-          "title": "数据结构与算法",
+          "title": "Web 开发框架",
           "draft": false,
-          "summary": " 熟悉常见数据结构（链表、栈、队列、树、图）及排序、查找等基础算法 "
+          "summary": "熟练掌握 Spring Boot、Spring MVC、MyBatis-Plus，理解 Spring IOC/AOP 原理；了解 Spring Security 认证授权机制"
         },
         {
-          "title": "编程语言",
+          "title": "中间件与工具",
           "draft": false,
-          "summary": "熟练掌握 Java，熟悉 C/C++，理解面向对象编程思想与常用设计模式"
+          "summary": "熟悉 Redis、RabbitMQ、RocketMQ、Elasticsearch、Nacos、Dubbo、Seata 等分布式组件；了解 Docker 容器化部署与 Nginx 反向代理配置；掌握 Git、Maven 等开发工具"
+        },
+        {
+          "title": "AI 应用",
+          "draft": false,
+          "summary": "了解 RAG 检索增强生成架构，掌握 LangChain4j 、Spring AI Alibaba等框架与 Qdrant 向量数据库的使用"
+        },
+        {
+          "title": "AI工具",
+          "draft": false,
+          "summary": "熟练使用Claude Code、Codex等AI工具"
         }
       ],
       "hidden": false
