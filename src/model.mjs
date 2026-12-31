@@ -20,6 +20,7 @@ export const fields = {
   qq: "QQ 号",
   email: "邮箱",
   github: "GitHub",
+  blogUrl: "博客地址",
   scholar: "Google Scholar",
   social: "其他社交链接",
   title: "标题",
@@ -44,7 +45,7 @@ export const fields = {
   draft: "仅草稿",
 };
 export const profile =
-  "name phone email wechat qq role org topics avatar pdf github scholar social".split(" ");
+  "name phone email wechat qq role org topics avatar pdf github blogUrl scholar social".split(" ");
 export function keys(k) {
   if (k === "profile") return profile;
   if (k === "docs") return ["title", "slug", "level", "body"];

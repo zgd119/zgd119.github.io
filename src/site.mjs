@@ -118,7 +118,9 @@ export function render(d, path) {
     [k, id, ...rest] = path.split("/"),
     list = items(d, k),
     entry = list.find((x) => x.slug === id);
-  const social = `${link(p.github, "GitHub")}${link(p.scholar, "Scholar")}${link(p.social, "社交主页")}${link(p.pdf, "下载简历 PDF")}`;
+  const blogUrl = p.blogUrl?.trim() || "";
+  const blogLink = /^https?:\/\//i.test(blogUrl) ? link(blogUrl, "个人博客") : "";
+  const social = `${link(p.github, "GitHub")}${blogLink}${link(p.scholar, "Scholar")}${link(p.social, "社交主页")}${link(p.pdf, "下载简历 PDF")}`;
   const email = p.email?.trim()
     ? link("mailto:" + p.email.trim(), p.email.trim())
     : "";
@@ -218,6 +220,6 @@ export function render(d, path) {
     .join("");
   return {
     title: p.name ? (k ? title + " | " + p.name : p.name + " | 个人简历") : title,
-    html: `${!d.hideResumeBanner ? '<div class="notice">个人简历 · 考研复试与求职</div>' : ""}<header><nav><a class="brand" href="/"><i aria-hidden="true"></i>${name}</a><div id="navigation">${nav}</div><button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button><button id="menu" aria-expanded="false" aria-controls="navigation">菜单</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
+    html: `<header><nav><a class="brand" href="/"><i aria-hidden="true"></i>${name}</a><div id="navigation">${nav}</div><button id="find">搜索</button><button id="theme" aria-label="切换主题">◐</button><button id="menu" aria-expanded="false" aria-controls="navigation">菜单</button></nav></header><dialog><button onclick="this.parentNode.close()">关闭 ×</button><div id="search"></div></dialog><main data-pagefind-body>${main}</main><footer>© ${name}　<a href="/rss.xml">RSS</a>　<a href="#">回到顶部 ↑</a></footer>`,
   };
 }

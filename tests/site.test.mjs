@@ -5,16 +5,25 @@ import { routes, render, md } from "../src/site.mjs";
 import { validate, published, empty, videoUrl } from "../src/model.mjs";
 import { references } from "../editor/publish.mjs";
 const d = JSON.parse(fs.readFileSync("content/site.json"));
-test("blank resume keeps contact details and supports hiding the banner", () => {
+test("blank resume keeps contact details and has no banner", () => {
   const data = empty();
   data.profile.name = "测试用户";
   const home = render(data, "");
   assert.equal(home.title, "测试用户 | 个人简历");
-  assert.match(home.html, /个人简历 · 考研复试与求职/);
+  assert.doesNotMatch(home.html, /考研复试与求职|class="notice"/);
   assert.match(home.html, /id="contact"/);
   assert.doesNotMatch(home.html, /id="about"|示例网站/);
-  data.hideResumeBanner = true;
-  assert.doesNotMatch(render(data, "").html, /考研复试与求职/);
+});
+test("optional blog link appears in the intro and contact section", () => {
+  const data = empty();
+  const home = () => render(data, "").html;
+  assert.doesNotMatch(home(), /个人博客/);
+  data.profile.blogUrl = " https://blog.example.org/ ";
+  const [intro, contact] = home().split('id="contact"');
+  for (const part of [intro, contact])
+    assert.ok(part.includes('href="https://blog.example.org/">个人博客'));
+  data.profile.blogUrl = "javascript:alert(1)";
+  assert.doesNotMatch(home(), /个人博客/);
 });
 test("contact details share the profile and omit empty phone numbers", () => {
   const data = empty();

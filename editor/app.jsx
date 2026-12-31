@@ -183,6 +183,7 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
                 )}
                 <input
                   aria-label={fields[key]}
+                  placeholder={key === "blogUrl" ? "https://blog.example.com" : undefined}
                   type={
                     key === "color"
                       ? "color"
@@ -192,7 +193,7 @@ function Form({ item, type, update, fieldKeys = keys(type) }) {
                           ? "tel"
                           : key === "email"
                             ? "email"
-                            : "text"
+                            : key === "blogUrl" ? "url" : "text"
                   }
                   value={value || (key === "color" ? "#195c9d" : "")}
                   onChange={(e) => change(e.target.value)}
@@ -466,6 +467,7 @@ function App() {
                   "wechat",
                   "qq",
                 "github",
+                "blogUrl",
                 "scholar",
                 "social",
               ]}
@@ -509,17 +511,6 @@ function App() {
                 ))}
               </div>
             ))}
-            <p>
-              <input
-                type="checkbox"
-                checked={!d.hideResumeBanner}
-                onChange={() => {
-                  d.hideResumeBanner = !d.hideResumeBanner;
-                  update();
-                }}
-              />
-              显示「个人简历 · 考研复试与求职」横幅
-            </p>
           </>
         )}
       </main>

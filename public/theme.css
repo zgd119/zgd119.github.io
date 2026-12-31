@@ -73,14 +73,6 @@ main {
   padding: 54px 0;
   min-height: 75vh;
 }
-.notice {
-  text-align: center;
-  background: #15385a;
-  color: white;
-  font-size: 12px;
-  padding: 4px;
-  letter-spacing: 0.08em;
-}
 .home {
   display: grid;
   grid-template-columns: 245px minmax(0, 1fr);
@@ -365,11 +357,6 @@ html.dark {
   --blue: #ffa688;
   --muted: #b0c2b7;
   --accent: #fa8963;
-}
-.notice {
-  background: var(--wash);
-  color: var(--muted);
-  font-size: 11px;
 }
 header nav {
   gap: 24px;
